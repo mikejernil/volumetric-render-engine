@@ -11,16 +11,16 @@ BOOL CreateLogFile(void)
 	if (gpFile_Log != NULL)
 		return(FALSE);
 
-	if (fopen_s(&gpFile_Log, "Log_New.txt", "w") != 0)
+	if (fopen_s(&gpFile_Log, "Log.txt", "w") != 0)
 	{
-		MessageBox(NULL, TEXT("Failed To Create Log File \"Log_New.txt\" !!! Exitting Now ..."), TEXT("LOG FILE ERROR"), MB_ICONERROR | MB_OK);
+		MessageBox(NULL, TEXT("Failed To Create Log File \"Log.txt\" !!! Exitting Now ..."), TEXT("LOG FILE ERROR"), MB_ICONERROR | MB_OK);
 		return(FALSE);
 	}
 
 	else
 	{
 		fprintf(gpFile_Log, "============================================================\n");
-		fprintf(gpFile_Log, "Log File \"Log_New.txt\" Has Been Created Successfully !!!\n");
+		fprintf(gpFile_Log, "Log File \"Log.txt\" Has Been Created Successfully !!!\n");
 		fprintf(gpFile_Log, "============================================================\n\n");
 	}
 	return(TRUE);
@@ -62,6 +62,7 @@ void PrintLog(const char *fmt, ...)
 		return;
 	va_start(arg, fmt);
 	ret = vfprintf(gpFile_Log, fmt, arg);
+	fflush(gpFile_Log);
 	va_end(arg);
 }
 
@@ -72,7 +73,7 @@ void CloseLogFile(void)
 		return;
 
 	fprintf(gpFile_Log, "============================================================\n");
-	fprintf(gpFile_Log, "Log File \"Log_New.txt\" Has Been Closed Successfully !!!\n");
+	fprintf(gpFile_Log, "Log File \"Log.txt\" Has Been Closed Successfully !!!\n");
 	fprintf(gpFile_Log, "============================================================\n");
 
 	fclose(gpFile_Log);

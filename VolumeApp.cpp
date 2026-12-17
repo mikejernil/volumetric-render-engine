@@ -24,6 +24,7 @@
 #include "./src/effects/GridBoxes/GridBoxes.h"
 #include "./src/utils/FileDialogue.h"
 
+#include "./src/effects/HalfAngleSlicing/HalfAngleSlicing.h"
 
 
 // MACROS 
@@ -128,6 +129,7 @@ const wchar_t* effectNames[] =
 	L"Pseudo IsoSurface",
 	L"Colormap",
 	L"MarchingTetrahedra",
+	L"HalfAngleSlicing",
 };
 
 const wchar_t* textHolder = L"";
@@ -248,18 +250,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 
 	// code
 
-	// File IO code:
-	if (fopen_s(&gpFile, "Log.txt", "w") != 0)
-	{
-		MessageBox(NULL, TEXT("Failed to open Log File."), TEXT("File IO Error."), MB_ICONERROR | MB_OK);
-		exit(0);
-	}
-	else
-	{
-		fprintf(gpFile, "Log File Created Successfully.\n");
-		fprintf(gpFile, "Program started Successfully.\n");
-	}
-
 
 	CreateLogFile();
 
@@ -283,8 +273,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 
 	iWidth = GetSystemMetrics(SM_CXFULLSCREEN);
 	iHeight = GetSystemMetrics(SM_CYSCREEN);
-	fprintf(gpFile, "Message: iWidth : %d \n", iWidth);
-	fprintf(gpFile, "Message: iHeight: %d \n", iHeight);
+	PrintLog("Message: iWidth : %d \n", iWidth);
+	PrintLog("Message: iHeight : %d \n", iHeight);
 
 	// code to create window
 	hwnd = CreateWindowEx(WS_EX_APPWINDOW,
@@ -312,7 +302,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	}
 	else
 	{
-		fprintf(gpFile, "Message: initialize() successful.\n");
+		PrintLog("Message: initialize() successful.\n");
 	}
 
 
@@ -1668,7 +1658,7 @@ int initialize(void)
 	ghdc = GetDC(ghwnd);
 	if (ghdc == NULL)
 	{
-		fprintf(gpFile, "Error: GetDC() Failed.\n");
+		PrintLog("Error: GetDC() Failed.\n");
 		return (-1);
 	}
 
@@ -1676,14 +1666,14 @@ int initialize(void)
 	iPixelFormatIndex = ChoosePixelFormat(ghdc, &pfd);
 	if (iPixelFormatIndex == 0)
 	{
-		fprintf(gpFile, "Error: ChoosePixelFormat() Failed.\n");
+		PrintLog("Error: ChoosePixelFormat() Failed.\n");
 		return (-2);
 	}
 
 	// 4: Set Pixel Format:
 	if (SetPixelFormat(ghdc, iPixelFormatIndex, &pfd) == FALSE)
 	{
-		fprintf(gpFile, "SetPixelFormat() Failed.\n");
+		PrintLog("Error: SetPixelFormat() Failed.\n");
 		return (-3);
 	}
 
@@ -1691,14 +1681,14 @@ int initialize(void)
 	ghrc = wglCreateContext(ghdc);
 	if (ghrc == NULL)
 	{
-		fprintf(gpFile, "wglCreateContext() Failed.\n");
+		PrintLog("Error: wglCreateContext() Failed.\n");
 		return (-4);
 	}
 
 	// 6: Make this Rendering Context of OpenGL 'ghrc' as Current Context.
 	if (wglMakeCurrent(ghdc, ghrc) == FALSE)
 	{
-		fprintf(gpFile, "Error: wglMakeCurrent() Failed.\n");
+		PrintLog("Error: wglMakeCurrent() Failed.\n");
 		return (-5);
 	}
 
@@ -1706,11 +1696,10 @@ int initialize(void)
 	// initialize GLEW
 	if (glewInit() != GLEW_OK)
 	{
-		fprintf(gpFile, " Error: glewInit() Failed.\n");
+		PrintLog("Error: glewInit() Failed.\n");
 		return (-6);
 	}
 
-	printGLInfo();
 
 
 	Load_Volume_Data(volume_data_1, &texture_Data_1);
@@ -1739,44 +1728,46 @@ int initialize(void)
 
 	Initialize_IsoSurface_shader();
 
+	Initialize_HalfAngleSlicing();
+
 	Initialize_TetrahedraMarcher_Constructor();
 	SetVolumeDimensions(256, 256, 256);
 
 	if (LoadVolume_MT(volume_data_1,&pVolume_1))
 	{
-		fprintf(gpFile, "------- LoadVolume_MT(volume_data_1,&pVolume_1) Successful.------- \n");		fflush(gpFile);
+		PrintLog("------- LoadVolume_MT(volume_data_1,&pVolume_1) Successful.------- \n");
 	}
 	else
 	{
-		fprintf(gpFile, "------- LoadVolume_MT(volume_data_1,&pVolume_1) Failed.------- \n");		fflush(gpFile);
+		PrintLog("------- LoadVolume_MT(volume_data_1,&pVolume_1) Failed.------- \n");
 	}
 	
 
 	if (LoadVolume_MT(volume_data_2,&pVolume_2))
 	{
-		fprintf(gpFile, "------- LoadVolume_MT(volume_data_2,&pVolume_2) Successful.------- \n");		fflush(gpFile);
+		PrintLog("------- LoadVolume_MT(volume_data_2,&pVolume_2) Successful.------- \n");
 	}
 	else
 	{
-		fprintf(gpFile, "------- LoadVolume_MT(volume_data_2,&pVolume_2) Failed.------- \n");		fflush(gpFile);
+		PrintLog("------- LoadVolume_MT(volume_data_2,&pVolume_2) Failed.------- \n");
 	}
 
 	if (LoadVolume_MT(volume_data_3,&pVolume_3))
 	{
-		fprintf(gpFile, "------- LoadVolume_MT(volume_data_3,&pVolume_3) Successful.------- \n");		fflush(gpFile);
+		PrintLog("------- LoadVolume_MT(volume_data_3,&pVolume_3) Successful.------- \n");
 	}
 	else
 	{
-		fprintf(gpFile, "------- LoadVolume_MT(volume_data_3,&pVolume_3) Failed.------- \n");		fflush(gpFile);
+		PrintLog("------- LoadVolume_MT(volume_data_3,&pVolume_3) Failed.------- \n");
 	}
 	
 	if (Load_Volume_Data_MT_Custom_Rotate(volume_data_4,&pVolume_4))
 	{
-		fprintf(gpFile, "------- Load_Volume_Data_MT_Custom_Rotate(volume_data_4,&pVolume_4) Successful.------- \n");		fflush(gpFile);
+		PrintLog("------- Load_Volume_Data_MT_Custom_Rotate(volume_data_4,&pVolume_4) Successful.------- \n");
 	}
 	else
 	{
-		fprintf(gpFile, "------- LoadVolume_MT_Y_X_Rotate(volume_data_4,&pVolume_4) Failed.------- \n");		fflush(gpFile);
+		PrintLog("------- LoadVolume_MT_Y_X_Rotate(volume_data_4,&pVolume_4) Failed.------- \n");
 	}
 	
 	SetIsosurfaceValue(uiIsoValue);
@@ -1823,37 +1814,6 @@ int initialize(void)
 	resize(WIN_WIDTH, WIN_HEIGHT);
 
 	return (0);
-}
-
-void printGLInfo(void)
-{
-	// local:
-	GLint iNumExtensions;
-	GLint i;
-
-	// code:
-	fprintf(gpFile, "=======================================================\n");
-	fprintf(gpFile, "OpenGL Vendor: %s \n", glGetString(GL_VENDOR));
-	fprintf(gpFile, "=======================================================\n");
-	fprintf(gpFile, "OpenGL Renderer: %s \n", glGetString(GL_RENDERER));
-	fprintf(gpFile, "=======================================================\n");
-	fprintf(gpFile, "OpenGL Version: %s \n", glGetString(GL_VERSION));
-	fprintf(gpFile, "=======================================================\n");
-	fprintf(gpFile, "OpenGL GLSL Version: %s \n", glGetString(GL_SHADING_LANGUAGE_VERSION));
-	fprintf(gpFile, "=======================================================\n");
-
-	// list supported extensions:
-	glGetIntegerv(GL_NUM_EXTENSIONS, &iNumExtensions);
-
-	//printing NoOfExtensions like RTR4:
-	fprintf(gpFile, "OpenGL No of Supported Extenstions: %d \n", iNumExtensions);
-	fprintf(gpFile, "=======================================================\n");
-	for (i = 0; i < iNumExtensions; i++)
-	{
-		fprintf(gpFile, "%d]  %s \n", i, glGetStringi(GL_EXTENSIONS, i));
-	}
-
-	fprintf(gpFile, "=======================================================\n");
 }
 
 void resize(int width, int height)
@@ -2061,15 +2021,6 @@ void uninitialize(void)
 	
 	CloseLogFile();
 
-	// close the Log File:
-	if (gpFile)
-	{
-		fprintf(gpFile, "Inside uninitialize().\nClosing the LogFile.\n");
-		fprintf(gpFile, "Program ended successfully.\n");
-		fprintf(gpFile, "=======================================================\n");
-		fclose(gpFile);
-		gpFile = NULL;
-	}
 }
 
 
@@ -2120,12 +2071,12 @@ int LoadVolumeData(void)
 		}
 		glBindTexture(GL_TEXTURE_3D, 0);
 
-		fprintf(gpFile, "LoadVolumeData() Success Step1\n"); fflush(gpFile);
+		PrintLog("LoadVolumeData() Success Step1\n");
 		delete[] pData;
 	}
 	else
 	{
-		fprintf(gpFile, "LoadVolumeData() FAILED Step1\n"); fflush(gpFile);
+		PrintLog("LoadVolumeData() FAILED Step1\n");
 		uninitialize();
 		return -1;
 	}
@@ -2139,7 +2090,7 @@ int LoadVolumeData(void)
 
 	viewDirection= -glm::vec3(MV[0][2], MV[1][2], MV[2][2]);	//get the current view direction vector
 
-	fprintf(gpFile, "LoadVolumeData() Success Step2 and Last\n"); fflush(gpFile);
+	PrintLog("LoadVolumeData() Success Step2 and Last\n");
 	return 0;
 }
 
@@ -2188,17 +2139,16 @@ int Load_Volume_Data(const std::string volume_data_ ,GLuint *textureData_)
 		}
 		glBindTexture(GL_TEXTURE_3D, 0);
 
-		fprintf(gpFile, "Load_Volume_Data() Success Step1\n"); fflush(gpFile);
+		PrintLog("Load_Volume_Data() Success Step1\n");
 		delete[] pData;
 	}
 	else
 	{
-		fprintf(gpFile, "Load_Volume_Data() FAILED Step1\n"); fflush(gpFile);
+		PrintLog("Load_Volume_Data() FAILED Step1\n");
 		uninitialize();
 		return -1;
 	}
-
-	fprintf(gpFile, "Load_Volume_Data() Success Step2  \n"); fflush(gpFile);
+	PrintLog("Load_Volume_Data() Success Step2\n");
 	return 0;
 }
 
@@ -2265,18 +2215,17 @@ int Load_Volume_Data_Custom_Rotate(const std::string volume_data_, GLuint* textu
 		}
 		glBindTexture(GL_TEXTURE_3D, 0);
 
-		fprintf(gpFile, "Load_Volume_Data() Success Step1\n"); fflush(gpFile);
+		PrintLog("Load_Volume_Data() Success Step1\n");
 		delete[] pData;
 		delete[] pData_New;
 	}
 	else
 	{
-		fprintf(gpFile, "Load_Volume_Data() FAILED Step1\n"); fflush(gpFile);
+		PrintLog("Load_Volume_Data() FAILED Step1\n");
 		uninitialize();
 		return -1;
 	}
-
-	fprintf(gpFile, "Load_Volume_Data() Success Step2 and Last\n"); fflush(gpFile);
+	PrintLog("Load_Volume_Data() FAILED Step2 and Last\n");
 	return 0;
 }
 

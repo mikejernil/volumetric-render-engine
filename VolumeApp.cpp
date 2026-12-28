@@ -21,6 +21,7 @@
 #include "./src/effects/Basic_TextureSlicing/BasicTextureSlicing.h"
 #include "./src/effects/RayCasting/RayCasting.h"
 #include "./src/effects/MarchingTetrahedra/MarchingTetrahedra.h"
+#include "./src/effects/GaussianSplat/GaussianSplat.h"
 #include "./src/effects/GridBoxes/GridBoxes.h"
 #include "./src/utils/FileDialogue.h"
 
@@ -128,6 +129,7 @@ const wchar_t* effectNames[] =
 	L"Pseudo IsoSurface",
 	L"Colormap",
 	L"MarchingTetrahedra",
+	L"Gaussian Splatting",
 };
 
 const wchar_t* textHolder = L"";
@@ -1015,7 +1017,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 				iEffectUsed -= 1;
 				if (iEffectUsed < 0)
 				{
-					iEffectUsed = 4;
+					iEffectUsed = 5;
 				}
 				bSliceUpdate = TRUE;
 
@@ -1038,7 +1040,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 
 			case ID_RIGHT_ARROW_EFFECT:
 				iEffectUsed += 1;
-				if (iEffectUsed > 4)
+				if (iEffectUsed > 5)
 				{
 					iEffectUsed = 0;
 				}
@@ -1805,6 +1807,11 @@ int initialize(void)
 	volumeMarcherVBO= volumeMarcherVBO_1;
 	pVolume = pVolume_1;
 
+
+
+	Initialize_Splatting();
+	Initialize_Splatting_Geometry();
+
 	// Set the background color to BLUE.
 	glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
 
@@ -1969,6 +1976,10 @@ void display(void)
 		case 5:
 			glClearColor(0.2f, 0.0f, 0.2f, 1.0f);
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+			Render_SplattingOutput();
+			Update_SplattingOutput();
+
 			break;
 
 		default:

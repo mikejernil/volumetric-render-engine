@@ -16,7 +16,7 @@ const vec3 texMax = vec3(1);
 out vec4 FragColor;		
 void main(void)
 {             
-
+	FragColor = vec4(0.0);
 	// step 1:
 	vec3 dataPosition = oTexCoords; 
 

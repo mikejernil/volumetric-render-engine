@@ -80,9 +80,10 @@ void SampleVoxel(const int x, const int y, const int z);
 GLubyte SampleVolume(const int x, const int y, const int z);
 glm::vec3 GetNormal(const int x, const int y, const int z);
 void SplatVolume(void);
+size_t GetTotalVertices();
 
 void Initialize_Splatting_Geometry(void);
-void Render_SplattingOutput(void);
+void Render_SplattingOutput(GLint , GLint );
 void Update_SplattingOutput(void);
 void Uninitialize_Splatting(void);
 

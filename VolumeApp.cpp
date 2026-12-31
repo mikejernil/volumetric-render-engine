@@ -1716,17 +1716,17 @@ int initialize(void)
 	Update_Volume_Box_Axes();
 
 
-	Initialize_Slicing_shader();
-	Initialize_Slicing_Geometry();
-	Slice_Volume();
+	//Initialize_Slicing_shader();
+	//Initialize_Slicing_Geometry();
+	//Slice_Volume();
 
-	Initialize_ColormapClassification_shader();
-	LoadTransferFunction();
+	//Initialize_ColormapClassification_shader();
+	//LoadTransferFunction();
 
-	Initialize_Raycasting_shader();
-	Initialize_Raycasting_Geomatry();
+	//Initialize_Raycasting_shader();
+	//Initialize_Raycasting_Geomatry();
 
-	Initialize_IsoSurface_shader();
+	//Initialize_IsoSurface_shader();
 
 	Initialize_TetrahedraMarcher_Constructor();
 	SetVolumeDimensions(256, 256, 256);
@@ -1801,7 +1801,7 @@ int initialize(void)
 	printGLInfo();
 
 	// Set the background color to BLUE.
-	glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
+	//glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
 
 	// To Enable Depth: 3 lines 
 	glClearDepth(1.0f);
@@ -1809,8 +1809,8 @@ int initialize(void)
 	glDepthFunc(GL_LEQUAL);
 
 
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	////glEnable(GL_BLEND);
+	////glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 
 	// initialize perspective matrix and call WarmUp resize()
@@ -1879,7 +1879,7 @@ void display(void)
 
 	// code:
 
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	////glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	glm::mat4 ModelViewMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, dist));
 
@@ -1892,85 +1892,88 @@ void display(void)
 
 
 
-	switch (iEffectUsed)
-	{
-		case 0:
-			glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
-			Render_Basic_Volume();
-			Render_Volume_Box_Axes(modelViewProjectionMatrix);
-			Update_Basic_Volume();
-			if (bMouseClicked || bSliceUpdate)
-			{
-				Slice_Volume();
-				Update_Volume_Box_Axes();
-			}
-			break;
-			
-		case 1:
-			glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	////switch (iEffectUsed)
+	////{
+	////	case 0:
+	////		glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
+	////		Render_Basic_Volume();
+	////		Render_Volume_Box_Axes(modelViewProjectionMatrix);
+	////		Update_Basic_Volume();
+	////		if (bMouseClicked || bSliceUpdate)
+	////		{
+	////			Slice_Volume();
+	////			Update_Volume_Box_Axes();
+	////		}
+	////		break;
+	////		
+	////	case 1:
+	////		glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
+	////		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-			Render_Raycasting_Output();
-			Render_Volume_Box_Axes(modelViewProjectionMatrix);
-			Update_Raycasting_Output();
-			if (bMouseClicked || bSliceUpdate)
-			{
-				Update_Volume_Box_Axes();
-				Update_Raycasting_Cube_VBO();
-			}
-			break;
+	////		Render_Raycasting_Output();
+	////		Render_Volume_Box_Axes(modelViewProjectionMatrix);
+	////		Update_Raycasting_Output();
+	////		if (bMouseClicked || bSliceUpdate)
+	////		{
+	////			Update_Volume_Box_Axes();
+	////			Update_Raycasting_Cube_VBO();
+	////		}
+	////		break;
 
-		case 2:
-			glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	////	case 2:
+	////		glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
+	////		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-			Render_IsoSurface_Output();
-			Render_Volume_Box_Axes(modelViewProjectionMatrix);
-			Update_IsoSurface_Output();
-			if (bMouseClicked || bSliceUpdate)
-			{
-				Update_Volume_Box_Axes();
-				Update_Raycasting_Cube_VBO();
-			}
-			break;
+	////		Render_IsoSurface_Output();
+	////		Render_Volume_Box_Axes(modelViewProjectionMatrix);
+	////		Update_IsoSurface_Output();
+	////		if (bMouseClicked || bSliceUpdate)
+	////		{
+	////			Update_Volume_Box_Axes();
+	////			Update_Raycasting_Cube_VBO();
+	////		}
+	////		break;
 
-		case 3:
-			glClearColor(0.15f, 0.15f, 0.15f, 0.0f);
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	////	case 3:
+	////		glClearColor(0.15f, 0.15f, 0.15f, 0.0f);
+	////		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-			Render_ColormapClassification_Output();
-			Render_Volume_Box_Axes(modelViewProjectionMatrix);
-			Update_ColormapClassification_Output();
-			if (bMouseClicked || bSliceUpdate)
-			{
-				Slice_Volume();
-				Update_Volume_Box_Axes();
-			}
-			break;
+	////		Render_ColormapClassification_Output();
+	////		Render_Volume_Box_Axes(modelViewProjectionMatrix);
+	////		Update_ColormapClassification_Output();
+	////		if (bMouseClicked || bSliceUpdate)
+	////		{
+	////			Slice_Volume();
+	////			Update_Volume_Box_Axes();
+	////		}
+	////		break;
 
-		case 4:
-			glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	////	case 4:
+	////		glClearColor(0.75f, 0.75f, 0.75f, 0.0f);
+	////		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-			Render_MarchingTetrahedra();
-			Render_Volume_Box_Axes(modelViewProjectionMatrix);
-			Update_MarchingTetrahedra();
-			if (bMouseClicked || bSliceUpdate)
-			{
-				Update_Volume_Box_Axes();
-			}
+	////		Render_MarchingTetrahedra();
+	////		Render_Volume_Box_Axes(modelViewProjectionMatrix);
+	////		Update_MarchingTetrahedra();
+	////		if (bMouseClicked || bSliceUpdate)
+	////		{
+	////			Update_Volume_Box_Axes();
+	////		}
 
-			break;
-		case 5:
-			Render_SplattingOutput();
-			Update_SplattingOutput();
-			break;
+	////		break;
+	////	case 5:
+	////		Render_SplattingOutput();
+	////		Update_SplattingOutput();
+	////		break;
 
-		default:
-			glClearColor(0.2f, 0.0f, 0.2f, 1.0f);
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-			break;
-	}
+	////	default:
+	////		glClearColor(0.2f, 0.0f, 0.2f, 1.0f);
+	////		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	////		break;
+	////}
+
+	Render_SplattingOutput(giWinWidth, giWinHeight);
+	Update_SplattingOutput();
 
 
 

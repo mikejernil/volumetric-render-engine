@@ -208,6 +208,8 @@ void SetupSplatting(int XDIM_,int YDIM_,int ZDIM_)
 	//# DONE //////////	//splatter->SplatVolume();
 	SplatVolume();
 
+	PrintLog(" Total No of Vertices : %zu ",GetTotalVertices());
+
 	Initialize_Splatting_Geometry();
 
 }
@@ -242,6 +244,8 @@ int Initialize_Splatting(void)
 	glAttachShader(shaderProgramObject_Splatting, vertexShaderObject);
 	glAttachShader(shaderProgramObject_Splatting, fragmentShaderObject);
 
+	glBindAttribLocation(shaderProgramObject_Splatting, ATTRIBUTE_POSITION, "aPosition");
+	glBindAttribLocation(shaderProgramObject_Splatting, ATTRIBUTE_NORMAL, "aNormal");
 
 	if (LinkShaderProgramObject(shaderProgramObject_Splatting)==FALSE)
 	{
@@ -255,8 +259,7 @@ int Initialize_Splatting(void)
 
 	glUseProgram(shaderProgramObject_Splatting);
 	{
-		glBindAttribLocation(shaderProgramObject_Splatting, ATTRIBUTE_POSITION, "aPosition");
-		glBindAttribLocation(shaderProgramObject_Splatting, ATTRIBUTE_NORMAL, "aNormal");
+		
 		modelViewUniform_Splatting = glGetUniformLocation(shaderProgramObject_Splatting, "uModelViewMatrix");
 		normalMatrixUniform_Splatting= glGetUniformLocation(shaderProgramObject_Splatting, "uNormalMatrix");
 		projectionMatrixUniform_Splatting= glGetUniformLocation(shaderProgramObject_Splatting, "uProjectionMatrix");
@@ -275,6 +278,7 @@ int Initialize_Splatting(void)
 	glAttachShader(shaderProgramObject_GaussH, vertexShaderObj_Passthrough);
 	glAttachShader(shaderProgramObject_GaussH, fragmentShaderObj_GaussH);
 
+	glBindAttribLocation(shaderProgramObject_GaussH, ATTRIBUTE_POSITION, "aPosition");
 
 	if (LinkShaderProgramObject(shaderProgramObject_GaussH) == FALSE)
 	{
@@ -288,7 +292,6 @@ int Initialize_Splatting(void)
 
 	glUseProgram(shaderProgramObject_GaussH);
 	{
-		glBindAttribLocation(shaderProgramObject_GaussH, ATTRIBUTE_POSITION, "aPosition");
 		textureMapGH_Uniform = glGetUniformLocation(shaderProgramObject_GaussH, "textureMap");
 		glUniform1i(textureMapGH_Uniform, 1);
 	}
@@ -305,6 +308,7 @@ int Initialize_Splatting(void)
 	glAttachShader(shaderProgramObject_GaussV, vertexShaderObj_Passthrough);
 	glAttachShader(shaderProgramObject_GaussV, fragmentShaderObj_GaussV);
 
+	glBindAttribLocation(shaderProgramObject_GaussV, ATTRIBUTE_POSITION, "aPosition");
 
 	if (LinkShaderProgramObject(shaderProgramObject_GaussV) == FALSE)
 	{
@@ -318,7 +322,6 @@ int Initialize_Splatting(void)
 
 	glUseProgram(shaderProgramObject_GaussV);
 	{
-		glBindAttribLocation(shaderProgramObject_GaussV, ATTRIBUTE_POSITION, "aPosition");
 		textureMapGV_Uniform = glGetUniformLocation(shaderProgramObject_GaussV, "textureMap");
 		glUniform1i(textureMapGV_Uniform, 0);
 	}
@@ -334,6 +337,7 @@ int Initialize_Splatting(void)
 	glAttachShader(shaderProgramObject_Quad, vertexShaderObj_Quad);
 	glAttachShader(shaderProgramObject_Quad, fragmentShaderObj_Quad);
 
+	glBindAttribLocation(shaderProgramObject_Quad, ATTRIBUTE_POSITION, "aPosition");
 
 	if (LinkShaderProgramObject(shaderProgramObject_Quad) == FALSE)
 	{
@@ -347,7 +351,6 @@ int Initialize_Splatting(void)
 
 	glUseProgram(shaderProgramObject_Quad);
 	{
-		glBindAttribLocation(shaderProgramObject_Quad, ATTRIBUTE_POSITION, "aPosition");
 		modelViewUniform_Quad = glGetUniformLocation(shaderProgramObject_Quad, "uModelViewMatrix");
 		textureMapQuad_Uniform = glGetUniformLocation(shaderProgramObject_Quad, "textureMap");
 		glUniform1i(textureMapQuad_Uniform, 2);
@@ -373,8 +376,8 @@ int Initialize_Splatting(void)
 		glBindTexture(GL_TEXTURE_2D, blurTexID[i]);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, IMAGE_WIDTH, IMAGE_HEIGHT, 0, GL_RGBA, GL_FLOAT, NULL);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, blurTexID[i], 0);
 	}
@@ -407,8 +410,8 @@ int Initialize_Splatting(void)
 
 	//set texture parameters
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	//allocate the texture object
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, IMAGE_WIDTH, IMAGE_HEIGHT, 0, GL_RGBA, GL_FLOAT, NULL);
 
@@ -430,6 +433,7 @@ int Initialize_Splatting(void)
 	{
 		PrintLog("Problem in offscreen rendering FBO setup.\n\n\n");
 		uninitialize();
+		/*return;*/
 	}
 
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -510,7 +514,7 @@ void Initialize_Splatting_Geometry(void)
 
 }
 
-void Render_SplattingOutput(void)
+void Render_SplattingOutput(GLint winWidth_, GLint winHeight_)
 {
 	// local:
 	glm::mat4 ModelViewMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, dist));
@@ -520,71 +524,235 @@ void Render_SplattingOutput(void)
 	ModelViewMatrix = glm::rotate(ModelViewMatrix, glm::radians(rotationZ), glm::vec3(0.0f, 0.0f, 1.0f));
 	ModelViewMatrix = glm::rotate(ModelViewMatrix, rotationZ, glm::vec3(0.0f, 0.0f, 1.0f));
 
+	glm::mat4 TranslationMatrix2 = glm::translate(glm::mat4(1), glm::vec3(-0.5, -0.5, -0.5));
+
+
 	// code:
 
+	/************* PASS 1: Volume Splatting **************/
+
 	glBindFramebuffer(GL_FRAMEBUFFER, fboID);
+
+	//GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+	//PrintLog("Scene FBO Status = 0x%X\n", status);
 
 	glViewport(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
 	//set colour attachment 0 as draw buffer
 	glDrawBuffer(GL_COLOR_ATTACHMENT0);
 	//clear the color and depth buffer
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	//set the modelling transform to bring the splatting output to origin
-	glm::mat4 TranslationMatrix2 = glm::translate(glm::mat4(1), glm::vec3(-0.5, -0.5, -0.5));
 
-	glBindVertexArray(volumeSplatterVAO);
+	glEnable(GL_CULL_FACE);
+	glUseProgram(shaderProgramObject_Splatting);
 	{
-		glEnable(GL_CULL_FACE);
-		glUseProgram(shaderProgramObject_Splatting);
-
 		glUniformMatrix4fv(modelViewUniform_Splatting, 1, GL_FALSE, glm::value_ptr(ModelViewMatrix * TranslationMatrix2));
 		glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(ModelViewMatrix * TranslationMatrix2)));
 		glUniformMatrix3fv(normalMatrixUniform_Splatting, 1, GL_FALSE, glm::value_ptr(normalMatrix));
 		glUniformMatrix4fv(projectionMatrixUniform_Splatting, 1, GL_FALSE, glm::value_ptr(perspectiveProjMatrix_glm));
 
+		glBindVertexArray(volumeSplatterVAO);
 		glDrawArrays(GL_POINTS, 0, GetTotalVertices());
+		glBindVertexArray(0);
+
+	}
+	glUseProgram(0);
+	glDisable(GL_CULL_FACE);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+	/************* PASS 2: Gaussian VERTICAL **************/
+
+	glBindFramebuffer(GL_FRAMEBUFFER, filterFBOID);
+	glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,blurTexID[0],0);
+
+	glViewport(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
+	glDrawBuffer(GL_COLOR_ATTACHMENT0);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glUseProgram(shaderProgramObject_GaussV);
+	{
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, texID);
+		glUniform1i(textureMapGV_Uniform, 0);
+
+		glBindVertexArray(quadVAOID);
+		//draw fullscreen quad
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+		glBindVertexArray(0);
+
+	}
+	glUseProgram(0);
+
+	
+	/************* PASS 3: Gaussian HORIZONTAL **************/
+
+	glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,0,0);
+	glDrawBuffer(GL_COLOR_ATTACHMENT1);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glUseProgram(shaderProgramObject_GaussH);
+	{
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, blurTexID[0]);
+		glUniform1i(textureMapGH_Uniform, 1);
+
+		glBindVertexArray(quadVAOID);
+		//draw fullscreen quad
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+		glBindVertexArray(0);
+
+	}
+	glUseProgram(0);
+
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+	/************* PASS 4: QUAD **************/
+
+
+	//reset the default back buffer
+	glDrawBuffer(GL_BACK_LEFT);
+
+	glViewport(0, 0, winWidth_, winHeight_);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	//reset the default viewport
+
+	glUseProgram(shaderProgramObject_Quad);
+	{
+		modelViewUniform_Quad = glGetUniformLocation(shaderProgramObject_Quad, "uModelViewMatrix");
+		textureMapQuad_Uniform = glGetUniformLocation(shaderProgramObject_Quad, "textureMap");
+
+		glUniformMatrix4fv(modelViewUniform_Quad, 1, GL_FALSE, glm::value_ptr(ModelViewMatrix * TranslationMatrix2));
+
+		glActiveTexture(GL_TEXTURE2);
+		glUniform1i(textureMapQuad_Uniform, 2);
+		glBindTexture(GL_TEXTURE_2D, blurTexID[1]);
+
+		glBindVertexArray(quadVAOID);
+		//draw fullscreen quad to display the final filtered result
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+		glBindVertexArray(0);
+	}
+	glUseProgram(0);
+
+	glActiveTexture(GL_TEXTURE0);
+}
+
+
+//void Render_SplattingOutput(void)
+void Render_SplattingOutput_3(GLint winWidth_,GLint winHeight)
+{
+	// local:
+	glm::mat4 ModelViewMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, dist));
+
+	ModelViewMatrix = glm::rotate(ModelViewMatrix, glm::radians(rotationX), glm::vec3(1.0f, 0.0f, 0.0f));
+	ModelViewMatrix = glm::rotate(ModelViewMatrix, glm::radians(rotationY), glm::vec3(0.0f, 1.0f, 0.0f));
+	ModelViewMatrix = glm::rotate(ModelViewMatrix, glm::radians(rotationZ), glm::vec3(0.0f, 0.0f, 1.0f));
+	ModelViewMatrix = glm::rotate(ModelViewMatrix, rotationZ, glm::vec3(0.0f, 0.0f, 1.0f));
+
+	glm::mat4 TranslationMatrix2 = glm::translate(glm::mat4(1), glm::vec3(-0.5, -0.5, -0.5));
+
+
+	// code:
+
+	glBindFramebuffer(GL_FRAMEBUFFER, fboID);
+	glViewport(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
+	{
+		//set colour attachment 0 as draw buffer
+		glDrawBuffer(GL_COLOR_ATTACHMENT0);
+		//clear the color and depth buffer
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+		//set the modelling transform to bring the splatting output to origin
+		glm::mat4 TranslationMatrix2 = glm::translate(glm::mat4(1), glm::vec3(-0.5, -0.5, -0.5));
+
+		glEnable(GL_CULL_FACE);
+		glUseProgram(shaderProgramObject_Splatting);
+		{
+			glUniformMatrix4fv(modelViewUniform_Splatting, 1, GL_FALSE, glm::value_ptr(ModelViewMatrix * TranslationMatrix2));
+			glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(ModelViewMatrix * TranslationMatrix2)));
+			glUniformMatrix3fv(normalMatrixUniform_Splatting, 1, GL_FALSE, glm::value_ptr(normalMatrix));
+			glUniformMatrix4fv(projectionMatrixUniform_Splatting, 1, GL_FALSE, glm::value_ptr(perspectiveProjMatrix_glm));
+
+			glBindVertexArray(volumeSplatterVAO);
+			glDrawArrays(GL_POINTS, 0, GetTotalVertices());
+			glBindVertexArray(0);
+
+		}
 		glUseProgram(0);
 		glDisable(GL_CULL_FACE);
-	}
 
-	//bind the quad vertex array object
-	glBindVertexArray(quadVAOID);
+	}
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+	//bind the filtering FBO
+	glBindFramebuffer(GL_FRAMEBUFFER, filterFBOID);
 	{
-		//bind the filtering FBO
-		glBindFramebuffer(GL_FRAMEBUFFER, filterFBOID);
 		//set colour attachment 0 as draw buffer
 		glDrawBuffer(GL_COLOR_ATTACHMENT0);
 
 		glUseProgram(shaderProgramObject_GaussV);
-		//draw fullscreen quad
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+		{
+			glActiveTexture(GL_TEXTURE0);
+			glUniform1i(textureMapGV_Uniform, 0);
+			glBindTexture(GL_TEXTURE_2D, texID);
+
+			//glBindTexture(GL_TEXTURE_2D, ####);
+			glBindVertexArray(quadVAOID);
+			//draw fullscreen quad
+			glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+			glBindVertexArray(0);
+		}
+		glUseProgram(0);
+
 		//set colour attachment 1 as draw buffer
 		glDrawBuffer(GL_COLOR_ATTACHMENT1);
-		//glUseProgram(0);
-
 		glUseProgram(shaderProgramObject_GaussH);
-		//draw fullscreen quad
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
-		//glUseProgram(0);
-
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-		//reset the default back buffer
-		glDrawBuffer(GL_BACK_LEFT);
-		//reset the default viewport
-		glViewport(0, 0, WIDTH, HEIGHT);
-
-		glUseProgram(shaderProgramObject_Quad);
-		//draw fullscreen quad to display the final filtered result
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+		{
+			glActiveTexture(GL_TEXTURE1);
+			glUniform1i(textureMapGH_Uniform, 1);
+			//glBindTexture(GL_TEXTURE_2D, ######);
+			glBindTexture(GL_TEXTURE_2D, blurTexID[0]);
+			glBindVertexArray(quadVAOID);
+			//draw fullscreen quad
+			glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+			glBindVertexArray(0);
+		}
 		glUseProgram(0);
 
 	}
-	//glBindVertexArray(0);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+	//reset the default back buffer
+	glDrawBuffer(GL_BACK_LEFT);
+	//reset the default viewport
+	glViewport(0, 0, winWidth_, winHeight);
+
+	glUseProgram(shaderProgramObject_Quad);
+	{
+		modelViewUniform_Quad = glGetUniformLocation(shaderProgramObject_Quad, "uModelViewMatrix");
+		textureMapQuad_Uniform = glGetUniformLocation(shaderProgramObject_Quad, "textureMap");
+
+		glUniformMatrix4fv(modelViewUniform_Quad, 1, GL_FALSE, glm::value_ptr(ModelViewMatrix * TranslationMatrix2));
+		
+		glActiveTexture(GL_TEXTURE2);
+		glUniform1i(textureMapQuad_Uniform, 2);
+		glBindTexture(GL_TEXTURE_2D, texID);
+		//glBindTexture(GL_TEXTURE_2D, blurTexID[1]);
+
+		glBindVertexArray(quadVAOID);
+		//draw fullscreen quad to display the final filtered result
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+		glBindVertexArray(0);
+	}
+	glUseProgram(0);
 
 
 
 }
+
 
 void Update_SplattingOutput(void)
 {
@@ -622,7 +790,7 @@ void Uninitialize_Splatting(void)
 
 	if (pVolume_Splatting)
 	{
-		free(pVolume_Splatting);
+		delete[] pVolume_Splatting;
 		pVolume_Splatting = NULL;
 	}
 

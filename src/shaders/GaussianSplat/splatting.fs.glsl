@@ -32,6 +32,7 @@ void main()
 
 	//set the final fragment shader by combining the diffuse and specular components
 	FragColor =  (specular*specular_color) + (diffuse*diffuse_color);
+	//FragColor =  vec4(1.0,0.4,0.3,1.0);
 }	
 
 
